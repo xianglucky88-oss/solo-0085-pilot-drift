@@ -1,0 +1,322 @@
+{
+  "name": "solo-0085-pilot-drift",
+  "project_shape": "frontend",
+  "workflows": [
+    {
+      "id": "input",
+      "name": "导入双轨带",
+      "entry": "ui/app.js",
+      "steps": [
+        "从文件选择双轨 PCM WAV",
+        "保留采样率和左右帧索引"
+      ],
+      "success": "保留采样率和左右帧索引",
+      "failure": "输入格式错误时提示",
+      "verification": "npm run demo -- input",
+      "module_ids": [
+        "riff",
+        "wave-format",
+        "wave-read",
+        "calibration"
+      ]
+    },
+    {
+      "id": "cross",
+      "name": "导频边沿",
+      "entry": "ui/app.js",
+      "steps": [
+        "载入合成带后执行校速并选窗查看",
+        "上升过零位置可以按顺序推算导频周期"
+      ],
+      "success": "上升过零位置可以按顺序推算导频周期",
+      "failure": "低幅段不足以构成可靠观测",
+      "verification": "npm run demo -- cross",
+      "module_ids": [
+        "pilot-sample",
+        "crossings",
+        "periods",
+        "window-observations"
+      ]
+    },
+    {
+      "id": "observe",
+      "name": "局部速度观测",
+      "entry": "ui/app.js",
+      "steps": [
+        "检查图上的异速段及失锁窗",
+        "可靠窗有估速且失锁窗保留空值"
+      ],
+      "success": "可靠窗有估速且失锁窗保留空值",
+      "failure": "缺周期的窗不产生实测速度",
+      "verification": "npm run demo -- observe",
+      "module_ids": [
+        "periods",
+        "window-observations",
+        "pilot-track",
+        "pilot-inspector"
+      ]
+    },
+    {
+      "id": "bridge",
+      "name": "短失锁桥接",
+      "entry": "ui/app.js",
+      "steps": [
+        "允许跨过合成带的短失锁区",
+        "诊断区报告桥接窗"
+      ],
+      "success": "诊断区报告桥接窗",
+      "failure": "缺少两端观测时无法桥接",
+      "verification": "npm run demo -- bridge",
+      "module_ids": [
+        "gaps",
+        "pilot-track",
+        "speed-track",
+        "calibration-report"
+      ]
+    },
+    {
+      "id": "fallback",
+      "name": "标称速度回退",
+      "entry": "ui/app.js",
+      "steps": [
+        "将桥接上限设为零",
+        "失锁窗使用标称速度"
+      ],
+      "success": "失锁窗使用标称速度",
+      "failure": "禁止桥接时不标记桥接窗",
+      "verification": "npm run demo -- fallback",
+      "module_ids": [
+        "gaps",
+        "speed-track",
+        "calibration-report",
+        "pilot-inspector"
+      ]
+    },
+    {
+      "id": "clock",
+      "name": "校速时基",
+      "entry": "ui/app.js",
+      "steps": [
+        "点击校速生成原始到输出的映射",
+        "输出时钟严格递增且端点能反算"
+      ],
+      "success": "输出时钟严格递增且端点能反算",
+      "failure": "失锁窗依据所选模型产生映射",
+      "verification": "npm run demo -- clock",
+      "module_ids": [
+        "speed-track",
+        "time-map",
+        "invert-map",
+        "calibration"
+      ]
+    },
+    {
+      "id": "resample",
+      "name": "节目重采样",
+      "entry": "ui/app.js",
+      "steps": [
+        "试听合成带的校速结果",
+        "左轨输出帧数随积分时长变化"
+      ],
+      "success": "左轨输出帧数随积分时长变化",
+      "failure": "变速输出保持有限样值",
+      "verification": "npm run demo -- resample",
+      "module_ids": [
+        "time-map",
+        "invert-map",
+        "interpolate",
+        "resample"
+      ]
+    },
+    {
+      "id": "reject",
+      "name": "不可校准素材",
+      "entry": "ui/app.js",
+      "steps": [
+        "尝试零导频频率或无可靠导频的双轨",
+        "拒绝计算并显示原因"
+      ],
+      "success": "拒绝计算并显示原因",
+      "failure": "禁止把全段失锁当成功文件导出",
+      "verification": "npm run demo -- reject",
+      "module_ids": [
+        "pilot-settings",
+        "window-observations",
+        "pilot-track",
+        "calibration"
+      ]
+    },
+    {
+      "id": "clean",
+      "name": "导频连续时的报告",
+      "entry": "ui/app.js",
+      "steps": [
+        "对无失锁样例计算速度轨",
+        "报告不含标称回退窗"
+      ],
+      "success": "报告不含标称回退窗",
+      "failure": "实测覆盖仍受频率和周期条件约束",
+      "verification": "npm run demo -- clean",
+      "module_ids": [
+        "pilot-sample",
+        "pilot-track",
+        "speed-track",
+        "calibration-report"
+      ]
+    },
+    {
+      "id": "export",
+      "name": "校速 WAV 导出",
+      "entry": "ui/app.js",
+      "steps": [
+        "执行校速后下载结果",
+        "单轨 WAV 帧数和校速结果一致"
+      ],
+      "success": "单轨 WAV 帧数和校速结果一致",
+      "failure": "导出使用校速结果的采样率",
+      "verification": "npm run demo -- export",
+      "module_ids": [
+        "calibration",
+        "resample",
+        "wave-write",
+        "calibration-files"
+      ]
+    }
+  ],
+  "modules": [
+    {
+      "id": "calibration-report",
+      "path": "domain/calibration-report.js"
+    },
+    {
+      "id": "calibration",
+      "path": "domain/calibration.js"
+    },
+    {
+      "id": "crossings",
+      "path": "domain/crossings.js"
+    },
+    {
+      "id": "envelope",
+      "path": "domain/envelope.js"
+    },
+    {
+      "id": "gaps",
+      "path": "domain/gaps.js"
+    },
+    {
+      "id": "interpolate",
+      "path": "domain/interpolate.js"
+    },
+    {
+      "id": "invert-map",
+      "path": "domain/invert-map.js"
+    },
+    {
+      "id": "pcm-scale",
+      "path": "domain/pcm-scale.js"
+    },
+    {
+      "id": "periods",
+      "path": "domain/periods.js"
+    },
+    {
+      "id": "pilot-sample",
+      "path": "domain/pilot-sample.js"
+    },
+    {
+      "id": "pilot-settings",
+      "path": "domain/pilot-settings.js"
+    },
+    {
+      "id": "pilot-track",
+      "path": "domain/pilot-track.js"
+    },
+    {
+      "id": "resample",
+      "path": "domain/resample.js"
+    },
+    {
+      "id": "riff",
+      "path": "domain/riff.js"
+    },
+    {
+      "id": "speed-track",
+      "path": "domain/speed-track.js"
+    },
+    {
+      "id": "time-map",
+      "path": "domain/time-map.js"
+    },
+    {
+      "id": "wave-format",
+      "path": "domain/wave-format.js"
+    },
+    {
+      "id": "wave-read",
+      "path": "domain/wave-read.js"
+    },
+    {
+      "id": "wave-write",
+      "path": "domain/wave-write.js"
+    },
+    {
+      "id": "window-observations",
+      "path": "domain/window-observations.js"
+    },
+    {
+      "id": "app",
+      "path": "ui/app.js"
+    },
+    {
+      "id": "calibration-files",
+      "path": "ui/calibration-files.js"
+    },
+    {
+      "id": "dom",
+      "path": "ui/dom.js"
+    },
+    {
+      "id": "download",
+      "path": "ui/download.js"
+    },
+    {
+      "id": "notice",
+      "path": "ui/notice.js"
+    },
+    {
+      "id": "pilot-inspector",
+      "path": "ui/pilot-inspector.js"
+    },
+    {
+      "id": "player",
+      "path": "ui/player.js"
+    },
+    {
+      "id": "read-audio-file",
+      "path": "ui/read-audio-file.js"
+    },
+    {
+      "id": "speed-chart",
+      "path": "ui/speed-chart.js"
+    },
+    {
+      "id": "waveform",
+      "path": "ui/waveform.js"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "导入双轨带",
+      "导频边沿",
+      "局部速度观测",
+      "短失锁桥接",
+      "标称速度回退",
+      "校速时基",
+      "节目重采样",
+      "不可校准素材",
+      "导频连续时的报告",
+      "校速 WAV 导出"
+    ]
+  }
+}

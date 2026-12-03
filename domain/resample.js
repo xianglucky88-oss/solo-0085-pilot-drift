@@ -1,0 +1,12 @@
+import { inputPosition } from './invert-map.js';
+import { linearSample } from './interpolate.js';
+
+export function resample(source, anchors) {
+  const output = new Float32Array(Math.floor(anchors.at(-1).output) + 1);
+  let segment = 0;
+  for (let frame = 0; frame < output.length; frame++) {
+    while (segment < anchors.length - 2 && frame > anchors[segment + 1].output) segment++;
+    output[frame] = linearSample(source, inputPosition(anchors[segment], anchors[segment+1], frame));
+  }
+  return output;
+}

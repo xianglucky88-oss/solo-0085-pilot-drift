@@ -1,0 +1,52 @@
+{
+  "project_shape": "frontend",
+  "language": "JavaScript ES modules",
+  "source_extensions": [
+    ".js"
+  ],
+  "build_command": "npm run build",
+  "run_command": "npm start",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "input",
+      "command": "npm run demo -- input"
+    },
+    {
+      "workflow_id": "cross",
+      "command": "npm run demo -- cross"
+    },
+    {
+      "workflow_id": "observe",
+      "command": "npm run demo -- observe"
+    },
+    {
+      "workflow_id": "bridge",
+      "command": "npm run demo -- bridge"
+    },
+    {
+      "workflow_id": "fallback",
+      "command": "npm run demo -- fallback"
+    },
+    {
+      "workflow_id": "clock",
+      "command": "npm run demo -- clock"
+    },
+    {
+      "workflow_id": "resample",
+      "command": "npm run demo -- resample"
+    },
+    {
+      "workflow_id": "reject",
+      "command": "npm run demo -- reject"
+    },
+    {
+      "workflow_id": "clean",
+      "command": "npm run demo -- clean"
+    },
+    {
+      "workflow_id": "export",
+      "command": "npm run demo -- export"
+    }
+  ]
+}
