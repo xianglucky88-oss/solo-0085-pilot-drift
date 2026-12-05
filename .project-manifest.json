@@ -181,6 +181,115 @@
         "wave-write",
         "calibration-files"
       ]
+    },
+    {
+      "id": "align",
+      "name": "校准片对准",
+      "entry": "ui/app.js",
+      "steps": [
+        "载入同一串非等间隔脉冲送入两路的校准片",
+        "找出领先一路与亚帧时差，容忍音量不同和一路多一次触发"
+      ],
+      "success": "半帧对照误差小于 0.05 帧且领先通道正确",
+      "failure": "两个时差同样说得通时回退现有校速并提示重做标定",
+      "verification": "npm run demo -- align",
+      "module_ids": [
+        "pulse-events",
+        "channel-alignment",
+        "aligned-calibration",
+        "pulse-calibration",
+        "alignment-panel"
+      ]
+    },
+    {
+      "id": "align-robust",
+      "name": "对准鲁棒性矩阵",
+      "entry": "tools/demo.js",
+      "steps": [
+        "遍历波形、采样率、时差、音量差与多余触发组合",
+        "断言全部对准且误差小于一帧"
+      ],
+      "success": "90 组组合 worst smooth 0.011 帧 / click 0.041 帧",
+      "failure": "任一组合状态非 aligned 或误差越界",
+      "verification": "npm run demo -- align-robust",
+      "module_ids": [
+        "pulse-events",
+        "channel-alignment",
+        "pulse-calibration"
+      ]
+    },
+    {
+      "id": "ambiguous",
+      "name": "歧义标定回退",
+      "entry": "domain/aligned-calibration.js",
+      "steps": [
+        "用周期重复、存在两个等价时差的校准片解析",
+        "完整流程保留未加偏移的校速结果"
+      ],
+      "success": "status=ambiguous 且输出与普通校速逐样一致",
+      "failure": "不得在歧义下静默选择时差",
+      "verification": "npm run demo -- ambiguous",
+      "module_ids": [
+        "channel-alignment",
+        "aligned-calibration",
+        "calibration"
+      ]
+    },
+    {
+      "id": "segment",
+      "name": "共同覆盖区片段核带",
+      "entry": "ui/app.js",
+      "steps": [
+        "在共同覆盖区内选节目秒数",
+        "按同一次标定和全长时间轴即时渲染片段"
+      ],
+      "success": "片段样值与全长版相同输出帧逐样一致",
+      "failure": "区间渲染必须复用同一时基与逆映射",
+      "verification": "npm run demo -- segment",
+      "module_ids": [
+        "aligned-time-map",
+        "segment-render",
+        "channel-alignment",
+        "pulse-calibration"
+      ]
+    },
+    {
+      "id": "edge",
+      "name": "边段标称回退",
+      "entry": "domain/aligned-time-map.js",
+      "steps": [
+        "用大时差节目带建立对齐时基",
+        "检查无导频对应的节目边段速度比为 1"
+      ],
+      "success": "头部/尾部标称分段宽度与时差一致，半帧小数边界正确",
+      "failure": "边段不得外推导频速度",
+      "verification": "npm run demo -- edge",
+      "module_ids": [
+        "channel-alignment",
+        "aligned-time-map",
+        "calibration"
+      ]
+    },
+    {
+      "id": "boundary",
+      "name": "跨边线周期与变速核对",
+      "entry": "tools/demo.js",
+      "steps": [
+        "构造完整导频周期跨过共同覆盖起点且附近有已知变速",
+        "核对周期被使用、估计与真值时差输出一致、半帧标记落点"
+      ],
+      "success": "跨边周期 [40,80] 跨过 rLo=55；半帧标记偏差 <1 帧",
+      "failure": "完整周期不得因边线被丢弃，校正时刻不得错位",
+      "verification": "npm run demo -- boundary",
+      "module_ids": [
+        "crossings",
+        "periods",
+        "window-observations",
+        "channel-alignment",
+        "aligned-time-map",
+        "segment-render",
+        "pulse-calibration"
+      ]
     }
   ],
   "modules": [
@@ -191,6 +300,34 @@
     {
       "id": "calibration",
       "path": "domain/calibration.js"
+    },
+    {
+      "id": "channel-alignment",
+      "path": "domain/channel-alignment.js"
+    },
+    {
+      "id": "alignment",
+      "path": "domain/alignment.js"
+    },
+    {
+      "id": "aligned-calibration",
+      "path": "domain/aligned-calibration.js"
+    },
+    {
+      "id": "aligned-time-map",
+      "path": "domain/aligned-time-map.js"
+    },
+    {
+      "id": "pulse-events",
+      "path": "domain/pulse-events.js"
+    },
+    {
+      "id": "pulse-calibration",
+      "path": "domain/pulse-calibration.js"
+    },
+    {
+      "id": "segment-render",
+      "path": "domain/segment-render.js"
     },
     {
       "id": "crossings",
@@ -267,6 +404,10 @@
     {
       "id": "app",
       "path": "ui/app.js"
+    },
+    {
+      "id": "alignment-panel",
+      "path": "ui/alignment-panel.js"
     },
     {
       "id": "calibration-files",

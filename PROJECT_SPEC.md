@@ -24,6 +24,12 @@
 | 不可校准素材 | 尝试零导频频率或无可靠导频的双轨 | 拒绝计算并显示原因 | 禁止把全段失锁当成功文件导出 | `npm run demo -- reject` |
 | 导频连续时的报告 | 对无失锁样例计算速度轨 | 报告不含标称回退窗 | 实测覆盖仍受频率和周期条件约束 | `npm run demo -- clean` |
 | 校速 WAV 导出 | 执行校速后下载结果 | 单轨 WAV 帧数和校速结果一致 | 导出使用校速结果的采样率 | `npm run demo -- export` |
+| 校准片对准 | 载入同一脉冲送两路的校准片并解析 | 给出领先一路与亚帧时差，音量不同/多一次触发仍对准 | 两个时差同样说得通时回退现有校速并要求重做标定 | `npm run demo -- align` |
+| 对准鲁棒性 | 变换波形、采样率、时差、音量与多余触发 | 90 组组合时差误差均小于一帧 | 窄脉冲允许略大但仍 <0.6 帧 | `npm run demo -- align-robust` |
+| 歧义标定回退 | 用周期重复的歧义校准片跑完整流程 | 状态 ambiguous，结果与无时差校速逐样一致并提示重做 | 不得静默选择任一候选时差 | `npm run demo -- ambiguous` |
+| 共同覆盖片段核带 | 在覆盖区内选节目秒数试听/导出 | 片段样值与全长版相同输出帧逐样一致 | 区间渲染沿用同一分段时基 | `npm run demo -- segment` |
+| 边段标称回退 | 大时差节目带校速 | 无导频对应的节目边段速度比恒为 1 | 覆盖边界可为小数帧 | `npm run demo -- edge` |
+| 跨边线周期与变速 | 完整周期跨覆盖起点且附近有变速 | 该周期参与估速；估计/真值时差输出一致；半帧标记落点偏差 <1 帧 | 周期必须在原导频中完整记录 | `npm run demo -- boundary` |
 
 ## 源码职责
 
@@ -41,7 +47,21 @@
 | 不可校准素材 | `domain/pilot-settings.js`、`domain/window-observations.js`、`domain/pilot-track.js`、`domain/calibration.js` |
 | 导频连续时的报告 | `domain/pilot-sample.js`、`domain/pilot-track.js`、`domain/speed-track.js`、`domain/calibration-report.js` |
 | 校速 WAV 导出 | `domain/calibration.js`、`domain/resample.js`、`domain/wave-write.js`、`ui/calibration-files.js` |
+| 校准片脉冲事件 | `domain/pulse-events.js` |
+| 双通道脉冲对准与歧义判定 | `domain/channel-alignment.js`、`domain/alignment.js` |
+| 校准片+节目带流程与回退 | `domain/aligned-calibration.js`、`domain/pulse-calibration.js` |
+| 对齐时基与共同覆盖 | `domain/aligned-time-map.js`、`domain/channel-alignment.js` |
+| 片段区间渲染与全长一致性 | `domain/segment-render.js`、`ui/alignment-panel.js`、`ui/app.js` |
+
+## 对准标定规则（换接口后）
+
+- 校准片为双声道：左为节目通路、右为导频通路，两路录同一串**非等间隔**脉冲；允许两路增益不同、任一路多录一次触发。
+- 报告 `programShift = E_节目(左) − E_导频(右)`（帧，亚帧）：导频证据位于导频坐标 `r` 时，对应节目帧坐标为 `l = r + programShift`。`pilotDelay = −programShift`；`pilotDelay > 0` 表示导频路更晚、节目轨领先。
+- 事件提取用相对包络阈值与峰位抛物线插值；候选时差由跨路脉冲对生成，固定时差下做保序 DP 配对（允许跳过额外/缺失脉冲），再对配对脉冲做逐脉冲互相关亚帧精修并取中位数。
+- 两个明显不同的时差若配对数相同且残差质量相当，判为 `ambiguous`：不应用任何偏移，返回普通校速结果并提示录音师重做标定；脉冲不足或离散过大判为 `unresolved`，同样安全回退。
+- 共同覆盖区是导频坐标 `[0, frames−1]` 经 `l=r+programShift` 与节目 `[0,frames−1]` 的交集；覆盖区外的节目边段在全长导出中按标称速（ratio 1）积分。跨过覆盖边线但两个边沿都在原导频内的完整周期照常进入周期/窗口观测。
+- 核带片段由同一标定与全长时基按输出帧区间即时渲染；`renderCalibrationRange(result,a,b)` 的样值必须等于 `result.samples.subarray(a,b)`。
 
 ## 验证范围
 
-本地演示使用与浏览器入口相同的领域模块和内置素材，检查结果和边界。专用测试套件留待后续开发。
+本地演示使用与浏览器入口相同的领域模块和内置素材，检查结果和边界。`npm run demo` 运行十六项场景（原十项校速流程 + `align`、`align-robust`、`ambiguous`、`segment`、`edge`、`boundary` 六项对准标定）；`npm test` 运行 `test/alignment.test.js` 的 12 项断言，覆盖对准精度矩阵、音量/多余触发、歧义回退、片段逐样一致、边段标称策略、跨边线周期与半帧标记、WAV 往返和旧管线回归。

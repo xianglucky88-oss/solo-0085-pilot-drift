@@ -6,7 +6,7 @@
   ],
   "build_command": "npm run build",
   "run_command": "npm start",
-  "testing": "deferred",
+  "testing": "npm test",
   "workflow_checks": [
     {
       "workflow_id": "input",
@@ -47,6 +47,30 @@
     {
       "workflow_id": "export",
       "command": "npm run demo -- export"
+    },
+    {
+      "workflow_id": "align",
+      "command": "npm run demo -- align"
+    },
+    {
+      "workflow_id": "align-robust",
+      "command": "npm run demo -- align-robust"
+    },
+    {
+      "workflow_id": "ambiguous",
+      "command": "npm run demo -- ambiguous"
+    },
+    {
+      "workflow_id": "segment",
+      "command": "npm run demo -- segment"
+    },
+    {
+      "workflow_id": "edge",
+      "command": "npm run demo -- edge"
+    },
+    {
+      "workflow_id": "boundary",
+      "command": "npm run demo -- boundary"
     }
   ]
 }

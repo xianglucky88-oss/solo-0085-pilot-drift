@@ -23,7 +23,12 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: .65rem 0; }
 table { width: 100%; border-collapse: collapse; text-align: left; }
 th, td { padding: .4rem; border-bottom: 1px solid var(--line); }
 :root { --base: #111821; --paper: #192836; --line: #3c576c; --accent: #9be1c5; }
-.charts, .takes, .exports { margin-top: 1rem; }
+.charts, .takes, .exports, .align-panel, .segment-panel { margin-top: 1rem; }
+.alignment { color: #c9d6e2; }
+.alignment[data-status=aligned] { color: var(--accent); }
+.alignment[data-status=ambiguous] { color: #e8af6f; font-weight: 600; }
+.alignment[data-status=unresolved] { color: #ff9f97; }
+.segment-panel input[type=number] { width: 11ch; }
 .takes { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 canvas { margin-bottom: .6rem; }
 input[type=number] { width: 7ch; }

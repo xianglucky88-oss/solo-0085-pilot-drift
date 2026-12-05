@@ -10,6 +10,27 @@ export function attachCalibrationFiles(result) {
   };
   byId('report').onclick = () => {
     const value = result();
-    download('pilot-evidence.json', JSON.stringify({ summary: describeCalibration(value), track: value.track, anchors: value.anchors }, null, 2), 'application/json');
+    const alignment = value.alignment
+      ? {
+          status: value.alignment.status,
+          leader: value.alignment.leader,
+          pilotDelayFrames: value.alignment.pilotDelay,
+          programShiftFrames: value.alignment.programShift,
+          precisionFrames: value.alignment.precision,
+          matchedPulses: value.alignment.matches?.length ?? 0,
+          candidates: value.alignment.candidates ?? [],
+          warning: value.alignment.warning ?? null,
+        }
+      : null;
+    download('pilot-evidence.json', JSON.stringify({
+      summary: describeCalibration(value),
+      calibration: alignment,
+      appliedShiftFrames: value.appliedShift ?? 0,
+      coverage: value.coverage ?? null,
+      warning: value.warning ?? null,
+      track: value.track,
+      anchors: value.anchors,
+      segments: value.segments ?? null,
+    }, null, 2), 'application/json');
   };
 }
