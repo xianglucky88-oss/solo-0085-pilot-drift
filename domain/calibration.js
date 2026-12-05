@@ -13,5 +13,8 @@ export function calibrate(input, frequency, gapWindows) {
   if (observed.every(row => row.speed === null)) throw new Error('没有可靠的导频窗口。');
   const track = completeSpeeds(observed, gapWindows);
   const anchors = timeMap(track, tracks[0].length);
-  return { rate, frequency, gapWindows, track, anchors, samples: resample(tracks[0], anchors) };
+  // 两轨共用同一条校正时基与同一逆映射，保证等长并保留原始同步关系。
+  const samples = resample(tracks[0], anchors);
+  const pilotSamples = resample(tracks[1], anchors);
+  return { rate, frequency, gapWindows, track, anchors, samples, pilotSamples };
 }

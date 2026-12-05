@@ -11,11 +11,21 @@ export function pilotInspector() {
     drawSpeed(byId('speed'), current.track, index);
     byId('evidence').textContent = `${(row.start / current.rate).toFixed(3)}–${(row.end / current.rate).toFixed(3)} 秒 · ${mode} · 速度 ${row.ratio.toFixed(4)} · 周期 ${row.periods} 个`;
   }
+  function select(index) {
+    selector.value = Math.max(0, Math.min(current.track.length - 1, Math.round(index)));
+    draw();
+  }
   selector.oninput = draw;
   byId('speed').onclick = event => {
     const bounds = event.currentTarget.getBoundingClientRect();
-    selector.value = Math.max(0, Math.min(current.track.length - 1, Math.floor((event.clientX - bounds.left) / bounds.width * current.track.length)));
-    draw();
+    select((event.clientX - bounds.left) / bounds.width * current.track.length);
   };
-  return result => { current = result; selector.max = result.track.length - 1; selector.value = 0; draw(); };
+  return {
+    // 按原始输入帧定位并选中对应的速度观察窗，供频率核查区间回查联动。
+    selectInputFrame(frame) {
+      const index = current.track.findIndex(row => frame >= row.start && frame < row.end);
+      select(index >= 0 ? index : current.track.length - 1);
+    },
+    render(result) { current = result; selector.max = result.track.length - 1; selector.value = 0; draw(); },
+  };
 }

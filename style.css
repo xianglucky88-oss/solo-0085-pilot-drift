@@ -28,4 +28,11 @@ th, td { padding: .4rem; border-bottom: 1px solid var(--line); }
 canvas { margin-bottom: .6rem; }
 input[type=number] { width: 7ch; }
 input[type=range] { width: min(38vw, 28rem); }
+.legend { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; font-size: .9rem; color: #c6d2dd; }
+.dot { display: inline-block; width: .8rem; height: .8rem; border-radius: .15rem; margin-right: .15rem; vertical-align: -.05rem; }
+.dot.pass { background: #8cdbbf; }
+.dot.fail { background: #e08384; }
+.dot.unknown { background: #8fa6bd; }
+#audit-detail { min-height: 4.6rem; background: var(--base); border: 1px solid var(--line); border-radius: .45rem; padding: .6rem; font-size: .86rem; line-height: 1.55; }
+select { background: var(--base); border: 1px solid var(--line); border-radius: .35rem; padding: .45rem .65rem; max-width: 16rem; }
 @media (max-width: 620px) { .takes { grid-template-columns: 1fr; } }

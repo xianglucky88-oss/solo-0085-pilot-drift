@@ -181,6 +181,97 @@
         "wave-write",
         "calibration-files"
       ]
+    },
+    {
+      "id": "stereo",
+      "name": "双轨交付",
+      "entry": "ui/app.js",
+      "steps": [
+        "用同一校正时基重采样节目轨与导频轨",
+        "下载两轨等长、保留同步关系的立体声 WAV"
+      ],
+      "success": "节目与导频等长，共用同一校正时基",
+      "failure": "两轨帧数不一致时拒绝导出",
+      "verification": "npm run demo -- stereo",
+      "module_ids": [
+        "calibration",
+        "resample",
+        "delivery",
+        "wave-write",
+        "calibration-files"
+      ]
+    },
+    {
+      "id": "audit",
+      "name": "校速后频率核查",
+      "entry": "ui/app.js",
+      "steps": [
+        "对即将交付的校速导频逐窗实测频率",
+        "按容差标出达标、超差与不能判定区间"
+      ],
+      "success": "区分达标、超差、不能判定",
+      "failure": "容差须为 0–20% 的正数",
+      "verification": "npm run demo -- audit",
+      "module_ids": [
+        "frequency-audit",
+        "crossings",
+        "periods",
+        "pilot-settings",
+        "audit-panel"
+      ]
+    },
+    {
+      "id": "tolerance",
+      "name": "容差判定",
+      "entry": "ui/app.js",
+      "steps": [
+        "收紧容差后重新核查",
+        "残差超差的窗口标记为超差"
+      ],
+      "success": "残差超差的窗口标记为超差",
+      "failure": "无证据窗口不因容差变化而变成达标",
+      "verification": "npm run demo -- tolerance",
+      "module_ids": [
+        "frequency-audit",
+        "pilot-settings",
+        "audit-panel"
+      ]
+    },
+    {
+      "id": "traceback",
+      "name": "原始导频回查",
+      "entry": "ui/app.js",
+      "steps": [
+        "选中不能判定或超差区间",
+        "回查对应原始样帧范围与上升过零证据并复听节目段"
+      ],
+      "success": "给出对应原始样帧范围与过零证据",
+      "failure": "掉线区回查到零过零",
+      "verification": "npm run demo -- traceback",
+      "module_ids": [
+        "frequency-audit",
+        "invert-map",
+        "crossings",
+        "audit-panel",
+        "player"
+      ]
+    },
+    {
+      "id": "sameTake",
+      "name": "单双轨同源",
+      "entry": "ui/app.js",
+      "steps": [
+        "分别下载单轨与双轨 WAV",
+        "单轨节目与双轨左轨逐帧一致"
+      ],
+      "success": "单轨节目与双轨左轨逐帧一致",
+      "failure": "单轨不得另走重采样",
+      "verification": "npm run demo -- sameTake",
+      "module_ids": [
+        "delivery",
+        "calibration",
+        "calibration-files"
+      ]
     }
   ],
   "modules": [
@@ -197,8 +288,16 @@
       "path": "domain/crossings.js"
     },
     {
+      "id": "delivery",
+      "path": "domain/delivery.js"
+    },
+    {
       "id": "envelope",
       "path": "domain/envelope.js"
+    },
+    {
+      "id": "frequency-audit",
+      "path": "domain/frequency-audit.js"
     },
     {
       "id": "gaps",
@@ -269,6 +368,10 @@
       "path": "ui/app.js"
     },
     {
+      "id": "audit-panel",
+      "path": "ui/audit-panel.js"
+    },
+    {
       "id": "calibration-files",
       "path": "ui/calibration-files.js"
     },
@@ -316,7 +419,12 @@
       "节目重采样",
       "不可校准素材",
       "导频连续时的报告",
-      "校速 WAV 导出"
+      "校速 WAV 导出",
+      "双轨交付",
+      "校速后频率核查",
+      "容差判定",
+      "原始导频回查",
+      "单双轨同源"
     ]
   }
 }

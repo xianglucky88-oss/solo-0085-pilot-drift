@@ -47,6 +47,26 @@
     {
       "workflow_id": "export",
       "command": "npm run demo -- export"
+    },
+    {
+      "workflow_id": "stereo",
+      "command": "npm run demo -- stereo"
+    },
+    {
+      "workflow_id": "audit",
+      "command": "npm run demo -- audit"
+    },
+    {
+      "workflow_id": "tolerance",
+      "command": "npm run demo -- tolerance"
+    },
+    {
+      "workflow_id": "traceback",
+      "command": "npm run demo -- traceback"
+    },
+    {
+      "workflow_id": "sameTake",
+      "command": "npm run demo -- sameTake"
     }
   ]
 }

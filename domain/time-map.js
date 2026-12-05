@@ -10,3 +10,13 @@ export function timeMap(track, frames) {
   }
   return anchors;
 }
+
+export function outputPosition(anchors, input) {
+  let segment = 0;
+  while (segment < anchors.length - 2 && input > anchors[segment + 1].input) segment++;
+  const left = anchors[segment], right = anchors[segment + 1];
+  const width = right.input - left.input;
+  const slope = (right.ratio - left.ratio) / width;
+  const offset = input - left.input;
+  return left.output + left.ratio * offset + slope * offset * offset / 2;
+}
