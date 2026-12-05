@@ -181,6 +181,26 @@
         "wave-write",
         "calibration-files"
       ]
+    },
+    {
+      "id": "disturbed",
+      "name": "局部干扰校速",
+      "entry": "ui/app.js",
+      "steps": [
+        "载入干扰校速带后执行校速",
+        "尖峰被抑制，周数不确定区间被标出，真实变速保留"
+      ],
+      "success": "尖峰被抑制，周数不确定区间被标出，真实变速保留",
+      "failure": "相位不能解释的边沿与周数无法判定的区间不产生实测速度",
+      "verification": "npm run demo -- disturbed",
+      "module_ids": [
+        "reel-sample",
+        "despike",
+        "phase-evidence",
+        "periods",
+        "window-observations",
+        "calibration-report"
+      ]
     }
   ],
   "modules": [
@@ -265,6 +285,22 @@
       "path": "domain/window-observations.js"
     },
     {
+      "id": "reel-sample",
+      "path": "domain/reel-sample.js"
+    },
+    {
+      "id": "despike",
+      "path": "domain/despike.js"
+    },
+    {
+      "id": "phase-evidence",
+      "path": "domain/phase-evidence.js"
+    },
+    {
+      "id": "demo-tools",
+      "path": "domain/demo-tools.js"
+    },
+    {
       "id": "app",
       "path": "ui/app.js"
     },
@@ -316,7 +352,8 @@
       "节目重采样",
       "不可校准素材",
       "导频连续时的报告",
-      "校速 WAV 导出"
+      "校速 WAV 导出",
+      "局部干扰校速"
     ]
   }
 }

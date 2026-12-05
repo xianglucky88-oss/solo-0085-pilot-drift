@@ -10,8 +10,9 @@ export function calibrate(input, frequency, gapWindows) {
   }
   if (!Number.isInteger(gapWindows) || gapWindows < 0 || gapWindows > 10) throw new Error('桥接窗口数须为 0–10 的整数。');
   const observed = observePilot(tracks[1], rate, frequency);
-  if (observed.every(row => row.speed === null)) throw new Error('没有可靠的导频窗口。');
-  const track = completeSpeeds(observed, gapWindows);
+  if (observed.rows.every(row => row.speed === null)) throw new Error('没有可靠的导频窗口。');
+  const track = completeSpeeds(observed.rows, gapWindows);
   const anchors = timeMap(track, tracks[0].length);
-  return { rate, frequency, gapWindows, track, anchors, samples: resample(tracks[0], anchors) };
+  return { rate, frequency, gapWindows, track, anchors, samples: resample(tracks[0], anchors),
+    uncertain: observed.uncertain, spikes: observed.spikes, rejected: observed.rejected };
 }

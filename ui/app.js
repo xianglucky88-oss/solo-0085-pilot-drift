@@ -1,6 +1,7 @@
 import { byId } from './dom.js';
 import { notice, reportFailure } from './notice.js';
 import { example, exampleTone } from '../domain/pilot-sample.js';
+import { reel, reelHz } from '../domain/reel-sample.js';
 import { calibrate } from '../domain/calibration.js';
 import { describeCalibration } from '../domain/calibration-report.js';
 import { readWave } from '../domain/wave-read.js';
@@ -31,6 +32,7 @@ function apply(source, name) {
 const cancel = attachAudioFile('file', (buffer, name) => apply(readWave(buffer), name));
 byId('run').onclick = () => reportFailure(() => apply(input, inputName));
 byId('demo').onclick = () => reportFailure(() => { cancel(); byId('frequency').value = exampleTone; apply(example(), '合成校速带'); });
+byId('case').onclick = () => reportFailure(() => { cancel(); byId('frequency').value = reelHz; apply(reel(), '干扰校速带'); });
 byId('hear-raw').onclick = () => reportFailure(() => player.play(input.tracks[0], result.rate));
 byId('hear-corrected').onclick = () => reportFailure(() => player.play(result.samples, result.rate));
 attachCalibrationFiles(() => result);

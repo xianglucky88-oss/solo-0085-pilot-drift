@@ -8,7 +8,7 @@
 
 加载样例或双轨 PCM WAV，左声道为节目、右声道为导频。填入标称导频频率和可桥接窗数，点击校速。选速度图中的观察窗核对结果，试听并下载校速单声道 WAV 或 JSON 报告。
 
-导频过零产生周期估计，局部观测缺口按长度和两端证据决定桥接或标称回退。积分得到单调输出时基，按逆映射重采样左轨。
+导频过零产生周期估计。窄尖峰干扰先按短中值窗抑制，再用局部相位证据剔除不相干的边沿；相邻边沿之间必须能用唯一一个整数周期数解释才产生实测速度，周数无法判定时标出该区间并交由来失锁规则处理。局部观测缺口按长度和两端证据决定桥接或标称回退。积分得到单调输出时基，按逆映射重采样左轨。
 
 ## 业务流程
 
@@ -24,6 +24,7 @@
 | 不可校准素材 | 尝试零导频频率或无可靠导频的双轨 | 拒绝计算并显示原因 | 禁止把全段失锁当成功文件导出 | `npm run demo -- reject` |
 | 导频连续时的报告 | 对无失锁样例计算速度轨 | 报告不含标称回退窗 | 实测覆盖仍受频率和周期条件约束 | `npm run demo -- clean` |
 | 校速 WAV 导出 | 执行校速后下载结果 | 单轨 WAV 帧数和校速结果一致 | 导出使用校速结果的采样率 | `npm run demo -- export` |
+| 局部干扰校速 | 载入干扰校速带后执行校速 | 尖峰被抑制，周数不确定区间被标出，真实变速保留 | 相位不能解释的边沿与周数无法判定的区间不产生实测速度 | `npm run demo -- disturbed` |
 
 ## 源码职责
 
@@ -32,7 +33,7 @@
 | 流程 | 主要参与模块 |
 | --- | --- |
 | 导入双轨带 | `domain/riff.js`、`domain/wave-format.js`、`domain/wave-read.js`、`domain/calibration.js` |
-| 导频边沿 | `domain/pilot-sample.js`、`domain/crossings.js`、`domain/periods.js`、`domain/window-observations.js` |
+| 导频边沿 | `domain/pilot-sample.js`、`domain/despike.js`、`domain/phase-evidence.js`、`domain/crossings.js`、`domain/periods.js`、`domain/window-observations.js` |
 | 局部速度观测 | `domain/periods.js`、`domain/window-observations.js`、`domain/pilot-track.js`、`ui/pilot-inspector.js` |
 | 短失锁桥接 | `domain/gaps.js`、`domain/pilot-track.js`、`domain/speed-track.js`、`domain/calibration-report.js` |
 | 标称速度回退 | `domain/gaps.js`、`domain/speed-track.js`、`domain/calibration-report.js`、`ui/pilot-inspector.js` |
@@ -41,6 +42,7 @@
 | 不可校准素材 | `domain/pilot-settings.js`、`domain/window-observations.js`、`domain/pilot-track.js`、`domain/calibration.js` |
 | 导频连续时的报告 | `domain/pilot-sample.js`、`domain/pilot-track.js`、`domain/speed-track.js`、`domain/calibration-report.js` |
 | 校速 WAV 导出 | `domain/calibration.js`、`domain/resample.js`、`domain/wave-write.js`、`ui/calibration-files.js` |
+| 局部干扰校速 | `domain/reel-sample.js`、`domain/despike.js`、`domain/phase-evidence.js`、`domain/periods.js`、`domain/window-observations.js`、`domain/calibration-report.js` |
 
 ## 验证范围
 

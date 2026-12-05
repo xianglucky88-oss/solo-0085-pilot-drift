@@ -29,3 +29,5 @@ canvas { margin-bottom: .6rem; }
 input[type=number] { width: 7ch; }
 input[type=range] { width: min(38vw, 28rem); }
 @media (max-width: 620px) { .takes { grid-template-columns: 1fr; } }
+#uncertainty { color: #e8af6f; }
+#evidence-summary { color: #9aa8b5; font-size: .92rem; }

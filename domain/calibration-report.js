@@ -7,5 +7,6 @@ export function describeCalibration(result) {
     measured: measured.length,
     bridged: result.track.filter(row => row.mode === 'bridged').length,
     nominal: result.track.filter(row => row.mode === 'nominal').length,
-    range: [Math.min(...measured.map(row => row.speed)), Math.max(...measured.map(row => row.speed))], gaps: gapRuns(result.track) };
+    range: [Math.min(...measured.map(row => row.speed)), Math.max(...measured.map(row => row.speed))],
+    spikes: result.spikes, rejectedEdges: result.rejected, uncertain: result.uncertain, gaps: gapRuns(result.track) };
 }
