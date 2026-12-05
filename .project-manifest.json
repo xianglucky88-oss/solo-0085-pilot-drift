@@ -22,20 +22,22 @@
     },
     {
       "id": "cross",
-      "name": "导频边沿",
+      "name": "导频边沿与走向",
       "entry": "ui/app.js",
       "steps": [
-        "载入合成带后执行校速并选窗查看",
-        "上升过零位置可以按顺序推算导频周期"
+        "载入合成带或三脉冲导频带后执行校速并选窗查看",
+        "上升过零位置或三脉冲周期可以推算导频节奏并确认整卷走向"
       ],
-      "success": "上升过零位置可以按顺序推算导频周期",
-      "failure": "低幅段不足以构成可靠观测",
+      "success": "可推算导频周期，三脉冲导带能确认整卷走向",
+      "failure": "低幅段不足以构成可靠观测；等间隔脉冲或两端反向证据拒绝判向",
       "verification": "npm run demo -- cross",
       "module_ids": [
         "pilot-sample",
         "crossings",
         "periods",
-        "window-observations"
+        "window-observations",
+        "pulses",
+        "direction"
       ]
     },
     {
@@ -107,7 +109,8 @@
         "speed-track",
         "time-map",
         "invert-map",
-        "calibration"
+        "calibration",
+        "direction"
       ]
     },
     {
@@ -181,6 +184,44 @@
         "wave-write",
         "calibration-files"
       ]
+    },
+    {
+      "id": "direction",
+      "name": "三脉冲导频判向",
+      "entry": "ui/app.js",
+      "steps": [
+        "载入前慢后快、中段缺脉冲的反录带",
+        "从右轨确定整卷走向，再把节目按正常顺序校速"
+      ],
+      "success": "反录带的节目顺序、实测快慢与校速时长都翻正",
+      "failure": "等间隔脉冲或两端反向证据时提示无法确认走带方向并拒绝导出",
+      "verification": "npm run demo -- direction",
+      "module_ids": [
+        "pulses",
+        "direction",
+        "pilot-sample",
+        "calibration",
+        "window-observations"
+      ]
+    },
+    {
+      "id": "seek",
+      "name": "校速试听定位",
+      "entry": "ui/app.js",
+      "steps": [
+        "校速后从速度图选一个观察窗",
+        "跳到该窗中心在校速节目中的位置，并回查当下源样帧"
+      ],
+      "success": "播放时间从零向前，窗点能定位到节目位置",
+      "failure": "没有校速结果时禁用试听与下载",
+      "verification": "npm run demo -- seek",
+      "module_ids": [
+        "time-map",
+        "invert-map",
+        "pilot-inspector",
+        "player",
+        "calibration"
+      ]
     }
   ],
   "modules": [
@@ -195,6 +236,10 @@
     {
       "id": "crossings",
       "path": "domain/crossings.js"
+    },
+    {
+      "id": "direction",
+      "path": "domain/direction.js"
     },
     {
       "id": "envelope",
@@ -231,6 +276,10 @@
     {
       "id": "pilot-track",
       "path": "domain/pilot-track.js"
+    },
+    {
+      "id": "pulses",
+      "path": "domain/pulses.js"
     },
     {
       "id": "resample",
@@ -316,7 +365,9 @@
       "节目重采样",
       "不可校准素材",
       "导频连续时的报告",
-      "校速 WAV 导出"
+      "校速 WAV 导出",
+      "三脉冲导频判向",
+      "校速试听定位"
     ]
   }
 }
