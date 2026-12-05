@@ -19,4 +19,8 @@ npm start
 
 ## 验证
 
-`npm run demo` 运行内置素材的十项业务演示并打印结果。`npm run demo -- input` 只执行一项。专用测试套件留待后续开发。更多业务规则见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。
+`npm run demo` 运行内置素材的十二项业务演示并打印结果。`npm run demo -- input` 只执行一项。`npm test` 运行失锁可达时间分析的数值核对。专用测试套件其余部分留待后续开发。更多业务规则见 [PROJECT_SPEC.md](PROJECT_SPEC.md)。
+
+## 失锁区可达时间
+
+给定设备允许的最快/最慢速度和每秒最大变速幅度，`domain/reachability.js` 用 bang-bang 极值控制求失锁区内任一节目位置真实时间的最早/最晚担保，`domain/gap-analysis.js` 负责把观察窗、失锁间隙和导频锚点接到该分析上。时间以毫秒返回，数值误差在 1 毫秒内。只有一侧可信导频时不补造另一边的位置；界限与两侧证据冲突时仍可按标称速导出，但相应时间标记为不可担保。同一失锁段两个口令的间隔在同一条合规轨迹上联合求解，避免互不相容的极端时点相减。

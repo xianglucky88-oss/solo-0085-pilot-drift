@@ -24,6 +24,9 @@
 | 不可校准素材 | 尝试零导频频率或无可靠导频的双轨 | 拒绝计算并显示原因 | 禁止把全段失锁当成功文件导出 | `npm run demo -- reject` |
 | 导频连续时的报告 | 对无失锁样例计算速度轨 | 报告不含标称回退窗 | 实测覆盖仍受频率和周期条件约束 | `npm run demo -- clean` |
 | 校速 WAV 导出 | 执行校速后下载结果 | 单轨 WAV 帧数和校速结果一致 | 导出使用校速结果的采样率 | `npm run demo -- export` |
+| 失锁区可达时间 | 给定设备最快/最慢速度与每秒最大变速幅度，求失锁区内口令的最早/最晚可达时间 | 毫秒级时间窗口，双侧证据闭合、单侧证据不补造另一边 | 界限与证据冲突时只给标称回退并标明不可担保 | `npm run demo -- reach` |
+| 同段口令间隔 | 在同一失锁段选两个口令核对间隔范围 | 两口令来自同一条合规轨迹，不拿互不相容极端时点相减 | 不在同一失锁段或证据冲突时拒绝担保 | `npm run demo -- reach` |
+| 界限冲突标记 | 用超出实测速度的界限分析失锁段 | 间隙标记 conflict，口令给标称时间且 guaranteed=false | 标称导出仍可用，但时间无担保 | `npm run demo -- conflict` |
 
 ## 源码职责
 
@@ -41,7 +44,17 @@
 | 不可校准素材 | `domain/pilot-settings.js`、`domain/window-observations.js`、`domain/pilot-track.js`、`domain/calibration.js` |
 | 导频连续时的报告 | `domain/pilot-sample.js`、`domain/pilot-track.js`、`domain/speed-track.js`、`domain/calibration-report.js` |
 | 校速 WAV 导出 | `domain/calibration.js`、`domain/resample.js`、`domain/wave-write.js`、`ui/calibration-files.js` |
+| 失锁区可达时间 | `domain/reachability.js`、`domain/gap-analysis.js`、`domain/gaps.js` |
+| 同段口令间隔 | `domain/reachability.js`、`domain/gap-analysis.js` |
 
 ## 验证范围
 
-本地演示使用与浏览器入口相同的领域模块和内置素材，检查结果和边界。专用测试套件留待后续开发。
+本地演示使用与浏览器入口相同的领域模块和内置素材，检查结果和边界。`npm test` 运行失锁可达时间的数值核对（转移时间解析解、单侧/双侧窗口、冲突标记、口令相容间隔），误差控制在 1 毫秒内。专用测试套件其余部分留待后续开发。
+
+### 失锁可达时间模型
+
+以标称带位置 `s`（秒）为自变量、校准后真实时间 `τ`（毫秒输出）为因变量，速度比 `v=ds/dτ` 受 `vmin≤v≤vmax` 约束，每秒变速幅度受 `|dv/dτ|≤slewPerSecond` 约束。位置域满足 `v·dv/ds=±a`，即 `v²=v0²±2a(s-s0)`。失锁两侧可信导频窗给出锚点 `(s,τ,v)`：
+
+- 双侧锚点时，固定总历时 `T` 必须落在最短/最长转移时间之间，否则判为冲突；冲突仍可按标称速 `v=1` 导出，但每个口令标注 `guaranteed=false` 并给标称时间。
+- 只有一侧锚点时，仅向该侧传播可达集，绝不凭空补造另一边的实测位置。
+- 同一失锁段两个口令的间隔在联合速度 `(v1,v2)` 上求极值，并要求整段轨迹闭合，因此不会把两个互不相容的极端时点相减。
