@@ -10,6 +10,6 @@ export function attachCalibrationFiles(result) {
   };
   byId('report').onclick = () => {
     const value = result();
-    download('pilot-evidence.json', JSON.stringify({ summary: describeCalibration(value), track: value.track, anchors: value.anchors }, null, 2), 'application/json');
+    download('pilot-evidence.json', JSON.stringify({ summary: describeCalibration(value), track: value.track, anchors: value.anchors, marks: value.marks }, null, 2), 'application/json');
   };
 }

@@ -33,6 +33,10 @@
       "command": "npm run demo -- clock"
     },
     {
+      "workflow_id": "anchors",
+      "command": "npm run demo -- anchors"
+    },
+    {
       "workflow_id": "resample",
       "command": "npm run demo -- resample"
     },

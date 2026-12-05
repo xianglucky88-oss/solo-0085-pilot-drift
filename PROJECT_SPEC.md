@@ -6,9 +6,9 @@
 
 ## 输入、输出和规则
 
-加载样例或双轨 PCM WAV，左声道为节目、右声道为导频。填入标称导频频率和可桥接窗数，点击校速。选速度图中的观察窗核对结果，试听并下载校速单声道 WAV 或 JSON 报告。
+加载样例或双轨 PCM WAV，左声道为节目、右声道为导频。填入标称导频频率和可桥接窗数，可另填外部秒表核对过的锚点位置（每行“原节目秒 → 目标秒”），点击校速。选速度图中的观察窗核对结果，试听并下载校速单声道 WAV 或 JSON 报告。
 
-导频过零产生周期估计，局部观测缺口按长度和两端证据决定桥接或标称回退。积分得到单调输出时基，按逆映射重采样左轨。
+导频过零产生周期估计，局部观测缺口按长度和两端证据决定桥接或标称回退。积分得到单调输出时基，按逆映射重采样左轨。秒表锚点把导频积分结果拉回实测位置：带速始终为正、累计误差优先放进失锁或证据较弱的窗口，可靠窗口只让出实测速度的容差；锚点查到的原样帧与导出试听、下载共用同一条时轴。
 
 ## 业务流程
 
@@ -20,6 +20,7 @@
 | 短失锁桥接 | 允许跨过合成带的短失锁区 | 诊断区报告桥接窗 | 缺少两端观测时无法桥接 | `npm run demo -- bridge` |
 | 标称速度回退 | 将桥接上限设为零 | 失锁窗使用标称速度 | 禁止桥接时不标记桥接窗 | `npm run demo -- fallback` |
 | 校速时基 | 点击校速生成原始到输出的映射 | 输出时钟严格递增且端点能反算 | 失锁窗依据所选模型产生映射 | `npm run demo -- clock` |
+| 秒表锚点校正 | 填写外部秒表核对的位置（原节目秒 → 目标秒） | 输出时轴准确经过每处锚点，可靠导频段仍保持实测速度容差 | 端点重复、顺序冲突或允许区间内到不齐时保留原导频校速结果并指明冲突的两处 | `npm run demo -- anchors` |
 | 节目重采样 | 试听合成带的校速结果 | 左轨输出帧数随积分时长变化 | 变速输出保持有限样值 | `npm run demo -- resample` |
 | 不可校准素材 | 尝试零导频频率或无可靠导频的双轨 | 拒绝计算并显示原因 | 禁止把全段失锁当成功文件导出 | `npm run demo -- reject` |
 | 导频连续时的报告 | 对无失锁样例计算速度轨 | 报告不含标称回退窗 | 实测覆盖仍受频率和周期条件约束 | `npm run demo -- clean` |
@@ -37,6 +38,7 @@
 | 短失锁桥接 | `domain/gaps.js`、`domain/pilot-track.js`、`domain/speed-track.js`、`domain/calibration-report.js` |
 | 标称速度回退 | `domain/gaps.js`、`domain/speed-track.js`、`domain/calibration-report.js`、`ui/pilot-inspector.js` |
 | 校速时基 | `domain/speed-track.js`、`domain/time-map.js`、`domain/invert-map.js`、`domain/calibration.js` |
+| 秒表锚点校正 | `domain/anchors.js`、`domain/speed-track.js`、`domain/time-map.js`、`domain/calibration.js`、`domain/calibration-report.js` |
 | 节目重采样 | `domain/time-map.js`、`domain/invert-map.js`、`domain/interpolate.js`、`domain/resample.js` |
 | 不可校准素材 | `domain/pilot-settings.js`、`domain/window-observations.js`、`domain/pilot-track.js`、`domain/calibration.js` |
 | 导频连续时的报告 | `domain/pilot-sample.js`、`domain/pilot-track.js`、`domain/speed-track.js`、`domain/calibration-report.js` |

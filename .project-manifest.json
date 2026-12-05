@@ -107,7 +107,27 @@
         "speed-track",
         "time-map",
         "invert-map",
-        "calibration"
+        "calibration",
+        "anchors"
+      ]
+    },
+    {
+      "id": "anchors",
+      "name": "秒表锚点校正",
+      "entry": "ui/app.js",
+      "steps": [
+        "填写外部秒表核对的位置（原节目秒 -> 目标秒）",
+        "校正后的输出时间轴准确经过每处锚点"
+      ],
+      "success": "锚点处输出时间与目标时间一致，可靠导频段仍保持实测速度容差",
+      "failure": "端点重复、顺序冲突或允许区间内无法到齐时保留原导频校速结果并指明冲突的两处",
+      "verification": "npm run demo -- anchors",
+      "module_ids": [
+        "anchors",
+        "speed-track",
+        "time-map",
+        "calibration",
+        "calibration-report"
       ]
     },
     {
@@ -125,7 +145,8 @@
         "time-map",
         "invert-map",
         "interpolate",
-        "resample"
+        "resample",
+        "anchors"
       ]
     },
     {
@@ -179,11 +200,16 @@
         "calibration",
         "resample",
         "wave-write",
-        "calibration-files"
+        "calibration-files",
+        "anchors"
       ]
     }
   ],
   "modules": [
+    {
+      "id": "anchors",
+      "path": "domain/anchors.js"
+    },
     {
       "id": "calibration-report",
       "path": "domain/calibration-report.js"

@@ -28,4 +28,7 @@ th, td { padding: .4rem; border-bottom: 1px solid var(--line); }
 canvas { margin-bottom: .6rem; }
 input[type=number] { width: 7ch; }
 input[type=range] { width: min(38vw, 28rem); }
+.anchor-field { flex-direction: column; align-items: stretch; flex: 1; }
+.anchor-field textarea { width: 100%; min-height: 3.6rem; resize: vertical; background: var(--base); border: 1px solid var(--line); border-radius: .35rem; padding: .45rem .65rem; font: inherit; color: inherit; }
+#anchor-evidence { color: var(--accent); }
 @media (max-width: 620px) { .takes { grid-template-columns: 1fr; } }
