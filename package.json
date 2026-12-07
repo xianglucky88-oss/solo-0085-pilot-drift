@@ -9,6 +9,8 @@
   "scripts": {
     "build": "node tools/build.js",
     "start": "node tools/serve.js",
-    "demo": "node tools/demo.js"
+    "demo": "node tools/demo.js",
+    "dual": "node tools/calibrate-dual.js",
+    "verify:dual": "node verify/verify-dual.js && node verify/pitch-check.js && node verify/edge-cases.js && node verify/e2e-wav.js"
   }
 }
